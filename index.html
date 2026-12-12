@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutsa's Birthday Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito+Sans:ital,wght@0,400;0,600;0,800;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: arcade night. Midnight blue world, blush pink for Mutsa, gold for rewards, mint for "level cleared". Pixel font only for game UI, Nunito for reading, Caveat for the letter. */
+:root{--night:#0b0b0b;--deep:#151515;--card:#1e1e1e;--ink:#ffffff;--mute:#a8a8a8;--blush:#d4d4d4;--gold:#ffffff;--mint:#bdbdbd;--line:#3a3a3a;--px:'Press Start 2P',monospace;--body:'Nunito Sans',system-ui,sans-serif;--hand:'Caveat',cursive;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.6;padding-top:64px}
+h1,h2,h3{margin:0;font-weight:400}
+p{margin:0}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--night);border-bottom:2px solid var(--line);}
+.hud .wrap{display:flex;align-items:center;gap:14px;height:58px}
+.hud .who{font-family:var(--px);font-size:10px;color:var(--blush);white-space:nowrap}
+.bar{flex:1;height:14px;background:var(--night);border:2px solid var(--line);border-radius:8px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .5s}
+.hud .xp{font-family:var(--px);font-size:10px;color:var(--gold);white-space:nowrap}
+.hud .hearts{font-size:15px;letter-spacing:2px}
+@media (max-width:520px){.hud .hearts{display:none}.hud .who{font-size:8px}.hud .xp{font-size:8px}}
+</style>
+<div class="hud" role="status" aria-live="polite">
+  <div class="wrap">
+    <div class="who">P1 MUTSA</div>
+    <div class="bar" aria-hidden="true"><i id="xpbar"></i></div>
+    <div class="xp"><span id="xp">0</span>/1000 XP</div>
+    <div class="xp">🎁 <span id="gc">0</span>/4</div>
+  </div>
+</div>
+
+<style>
+.hero{position:relative;overflow:hidden;padding:56px 0 48px;background:var(--night)}
+.hero .tag{font-family:var(--px);font-size:12px;color:var(--gold);letter-spacing:1px}
+.hero h1{font-family:var(--px);font-size:clamp(26px,6.4vw,54px);line-height:1.3;margin:16px 0 18px}
+.hero h1 em{font-style:normal;color:var(--blush)}
+.hero .lead{font-size:20px;color:var(--mute);max-width:600px}
+.start{margin-top:26px;display:inline-block;font-family:var(--px);font-size:13px;color:var(--night);background:var(--gold);border:0;border-radius:10px;padding:16px 22px;border:2px solid var(--ink);text-decoration:none}
+.start:active{transform:translateY(2px)}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7;animation:tw 4s infinite ease-in-out}
+@keyframes tw{50%{opacity:.15}}
+</style>
+<header class="hero">
+  <i class="star" style="top:18%;left:12%"></i><i class="star" style="top:30%;left:70%;animation-delay:1s"></i><i class="star" style="top:12%;left:46%;animation-delay:2s"></i><i class="star" style="top:60%;left:90%;animation-delay:.5s"></i><i class="star" style="top:75%;left:30%;animation-delay:3s"></i>
+  <div class="wrap">
+    <div class="tag">12 DECEMBER 2026</div>
+    <h1>Happy birthday, <em>Mutsa</em>. Level 24 is loading</h1>
+    <p class="lead">I went through every message in our chat since 29 May 2023 (that is 288,500 of them) and turned what you said into a game about you. You score points for scrolling, for answering and for being you. Collect 1,000 XP to unlock your birthday reward.</p>
+    <a class="start" href="#l1">PRESS START</a>
+  </div>
+</header>
+
+<style>
+.lvl{padding:60px 0;border-top:2px dashed var(--line)}
+.lvl.alt{background:var(--deep)}
+.badge{display:inline-block;font-family:var(--px);font-size:10px;color:var(--night);background:var(--mint);border-radius:6px;padding:6px 9px;margin-bottom:12px}
+.lvl h2{font-family:var(--px);font-size:clamp(18px,4vw,28px);line-height:1.4;margin-bottom:12px}
+.lvl .intro{color:var(--mute);max-width:620px;margin-bottom:28px}
+.reward{display:inline-block;margin-top:20px;font-family:var(--px);font-size:11px;color:var(--gold)}
+.chat{display:flex;flex-direction:column;gap:8px;max-width:520px}
+.b{padding:10px 14px;border-radius:18px;max-width:86%;font-size:17px;line-height:1.45}
+.b small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.b.m{background:#2a2a2a;border-bottom-left-radius:4px;align-self:flex-start}
+.b.r{background:#e8e8e8;color:#111;border-bottom-right-radius:4px;align-self:flex-end}
+.cap{margin-top:18px;font-family:var(--hand);font-size:28px;color:var(--blush)}
+</style>
+<section class="lvl" id="l1" data-xp="100">
+  <div class="wrap">
+    <span class="badge">LEVEL 1 · CLEARED</span>
+    <h2>The Poster Request</h2>
+    <p class="intro">Every game has a tutorial. Ours is a TikTok bio. The first message in the whole chat is yours.</p>
+    <div class="chat">
+      <div class="b m">Hey Ryan, how are you. Mutsa here. So I've created an account on tiktok. I wanted to ask about the posters<small>Mutsa · 29 May 2023</small></div>
+      <div class="b r">hey Mutsa. how many do you want<small>Ryan · 29 May 2023</small></div>
+      <div class="b m">As many as I can get 🤲🥹<small>Mutsa · 29 May 2023</small></div>
+      <div class="b m">Can I have the SOL logo 🥹🥹<small>Mutsa · 30 July 2023</small></div>
+      <div class="b r">let me look for it<small>Ryan · 30 July 2023</small></div>
+    </div>
+    <div class="cap">You knew exactly what you wanted back then, and you still do.</div>
+    <div class="reward">+100 XP · BADGE: POSTER MASTER</div>
+  </div>
+</section>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.n{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px}
+.n b{display:block;font-family:var(--px);font-weight:400;font-size:22px;color:var(--blush);line-height:1.2}
+.n span{display:block;margin-top:10px;color:var(--ink);font-size:16px}
+.n em{display:block;margin-top:6px;font-style:normal;font-size:13px;color:var(--gold)}
+</style>
+<section class="lvl alt" id="l2" data-xp="0">
+  <div class="wrap">
+    <span class="badge">LEVEL 2 · PLAYABLE</span>
+    <h2>How Well Do You Know Your Stats?</h2>
+    <p class="intro">We counted everything you sent in our chat. Pick the number you think is right. A right guess is worth 20 XP.</p>
+    <div class="quiz" id="sb">
+      <div class="qn" id="sbn"></div>
+      <h3 id="sbq"></h3>
+      <div class="opts" id="sbo"></div>
+      <div class="fb" id="sbf" aria-live="polite"></div>
+      <button class="nxt" id="sbx" hidden>NEXT</button>
+    </div>
+    <div class="reward">BADGE: GOODNIGHT GUARDIAN (SCORE 4 OR MORE)</div>
+  </div>
+</section>
+
+<style>
+.chart{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 8px 8px;overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:620px;height:auto}
+.chart text{fill:var(--mute);font-family:var(--body);font-size:11px}
+.chart .ann{fill:var(--gold);font-size:12px;font-weight:700}
+.leg{margin-top:12px;color:var(--mute);font-size:15px}
+</style>
+<style>
+.mom{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.mc{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px}
+.mc .k{font-family:var(--px);font-size:9px;color:var(--gold);line-height:1.6}
+.mc b{display:block;margin:8px 0 6px;font-size:22px;line-height:1.2}
+.mc span{color:var(--mute);font-size:15px}
+.sub{font-family:var(--px);font-size:14px;line-height:1.6;margin:40px 0 10px;color:var(--blush)}
+.hbar{display:none;margin-top:16px}
+.hbar.on{display:block}
+.hbar svg{width:100%;height:auto;display:block}
+.hbar text{fill:var(--mute);font-family:var(--body);font-size:11px}
+.chart rect.hit{cursor:pointer;fill:transparent}
+.chart rect.hit:hover{fill:#ffffff22}
+</style>
+<section class="lvl" id="l3" data-xp="0">
+  <div class="wrap">
+    <span class="badge">LEVEL 3 · PLAYABLE</span>
+    <h2>Mount Mutsa</h2>
+    <p class="intro">Here is every month of the chat as a bar, counting only your messages. Your mission: tap the month you think you sent the most. Tap as many as you like, because each tap tells you how many messages that month had.</p>
+    <div class="chart"><svg id="chart" viewBox="0 0 800 300" role="img" aria-label="Bar chart of messages per month from May 2023 to December 2026. Tap a bar to see its count."></svg></div>
+    <div class="gmsg" id="cmsg" aria-live="polite">Tap a bar to guess.</div>
+    <p class="leg">You start as a trickle in 2023. In October 2023 you are in full flow.</p>
+
+    <h3 class="sub">YOUR BEST MOMENTS</h3>
+    <div class="quiz">
+      <div class="qn">BONUS ROUND</div>
+      <h3 id="hq" style="font-family:var(--px)">At what time of day do you say "I love you" or "ndokuda" the most?</h3>
+      <div class="opts" id="ho"></div>
+      <div class="fb" id="hf" aria-live="polite"></div>
+    </div>
+    <div class="hbar" id="hbar"><svg id="hchart" viewBox="0 0 800 220" role="img" aria-label="Bar chart of your I love you messages by hour of the day, peaking at 10 PM"></svg></div>
+
+    <div class="mom">
+      <div class="mc"><div class="k">YOUR BUSIEST DAY</div><b>27 Aug 2025</b><span>712 messages from you in one day. Valentine's Day 2026 came second with 702.</span></div>
+      <div class="mc"><div class="k">YOUR FUNNIEST DAY</div><b>26 Dec 2025</b><span>205 of your messages had a 😂. Second place, 190, is 16 Aug 2024, the day you asked for a chocolate bouquet.</span></div>
+      <div class="mc"><div class="k">YOUR MOST LOVING MONTH</div><b>February 2026</b><span>29 messages from you with "I love you" or "ndokuda". January and September 2026 follow with 23 each.</span></div>
+      <div class="mc"><div class="k">YOUR GOLDEN HOUR</div><b>9 to 11 PM</b><span>9 PM is your busiest hour, with 22,695 messages. You say "I love you" most at 10 PM.</span></div>
+    </div>
+    <div class="reward">+50 XP FOR THE PEAK MONTH · +50 XP FOR THE LOVE HOUR · BADGE: CHATTERBOX CHAMPION</div>
+  </div>
+</section>
+
+<style>
+.quotes{display:grid;gap:16px}
+.q{background:var(--card);border-radius:16px;padding:22px 24px;border-left:5px solid var(--blush)}
+.q.g{border-left-color:var(--gold)}
+.q p{font-size:21px;line-height:1.5}
+.q cite{display:block;margin-top:12px;font-style:normal;color:var(--mute);font-size:14px}
+.q .tr{display:block;margin-top:8px;font-size:14px;color:var(--mute);font-style:italic}
+</style>
+<section class="lvl alt" id="l4" data-xp="150">
+  <div class="wrap">
+    <span class="badge">LEVEL 4 · CLEARED</span>
+    <h2>The Love Letters</h2>
+    <p class="intro">You say you are not the most romantic person. These are your own words, and the chat disagrees.</p>
+    <div class="quotes">
+      <div class="q"><p>Most of all I love the way you love me, without condition, without expectation and without apology.</p><cite>Mutsa · 8 December 2024</cite></div>
+      <div class="q g"><p>You make my life softer, safer, happier and giggly all at the same time.</p><cite>Mutsa · 7 October 2026</cite></div>
+      <div class="q"><p>Hey my favorite notification.</p><cite>Mutsa · 12 October 2026</cite></div>
+      <div class="q g"><p>You are my favourite part of my day, my favourite person to talk to, the one who makes even the boring days feel special.</p><cite>Mutsa · 2 December 2026</cite></div>
+    </div>
+    <div class="cap" style="margin-top:26px">You wrote that you love "a listener", because "ini ndoda zvekunzwikwa" (I want to be heard). You deserve exactly that.</div>
+    <div class="reward">+150 XP · BADGE: HEART OF GOLD</div>
+  </div>
+</section>
+
+<style>
+.boss{display:grid;gap:16px}
+.bs{background:var(--card);border-radius:16px;padding:20px 22px;border:2px solid var(--line)}
+.bs .t{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bs .t b{font-family:var(--px);font-size:11px;color:var(--gold);font-weight:400}
+.bs .t span{font-family:var(--px);font-size:9px;background:var(--mint);color:var(--night);border-radius:5px;padding:5px 7px}
+.bs p{font-size:20px;line-height:1.5}
+.bs cite{display:block;margin-top:10px;font-style:normal;color:var(--mute);font-size:14px}
+</style>
+<section class="lvl" id="l5" data-xp="150">
+  <div class="wrap">
+    <span class="badge">LEVEL 5 · CLEARED</span>
+    <h2>Your Superpowers</h2>
+    <p class="intro">Every hero has strengths, and yours show up most when things get hard. These are your own words.</p>
+    <div class="boss">
+      <div class="bs"><div class="t"><b>POWER: PATIENCE</b><span>UNLOCKED</span></div><p>Be patient with me, so that it's easy for me to be patient with you. We are a team hey.</p><cite>Mutsa · 7 October 2026</cite></div>
+      <div class="bs"><div class="t"><b>POWER: PERSPECTIVE</b><span>UNLOCKED</span></div><p>Every fight, every disagreement, every moment we've struggled, it's all just a blip on the radar compared to the love I feel for you.</p><cite>Mutsa · 2 December 2025</cite></div>
+      <div class="bs"><div class="t"><b>POWER: A BIG HEART</b><span>UNLOCKED</span></div><p>I know you've been carrying a lot lately and I want you to know I notice how hard you try. I see you. I appreciate you.</p><cite>Mutsa · 7 October 2026</cite></div>
+      <div class="bs"><div class="t"><b>POWER: SAYING SORRY</b><span>UNLOCKED</span></div><p>I'm sorry on behalf of both of us for jeopardising our day. You're an amazing partner and I'm so blessed to have you in my life.</p><cite>Mutsa · 4 December 2025</cite></div>
+    </div>
+    <div class="reward">+150 XP · BADGE: HEART OF GOLD</div>
+  </div>
+</section>
+
+<style>
+.list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.list li{display:grid;grid-template-columns:34px 1fr;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;text-align:left;width:100%;color:inherit}
+.list .ck{width:30px;height:30px;border-radius:8px;border:2px solid var(--gold);display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--night)}
+.list li.done .ck{background:var(--gold)}
+.list b{display:block;font-weight:800}
+.list span{color:var(--mute);font-size:15px}
+.hint{color:var(--gold);font-family:var(--px);font-size:10px;margin-bottom:14px;line-height:1.7}
+</style>
+<section class="lvl alt" id="l6" data-xp="0">
+  <div class="wrap">
+    <span class="badge">LEVEL 6 · SIDE QUEST</span>
+    <h2>The Wish List Quest</h2>
+    <p class="intro">On 12 February 2026 I told you I keep a list of everything you have said you want. Tap a quest to claim it. Each one is a real line from your messages, and each is worth XP.</p>
+    <div class="hint">TAP TO CLAIM · +50 XP EACH</div>
+    <ul class="list" id="wishes">
+      <li data-xp="50" tabindex="0" role="button"><div class="ck"></div><div><b>Chocolate bouquet instead of flowers</b><span>"Instead of a flower bouquet ndoda hangu chocolate bouquet" · 16 August 2024</span></div></li>
+      <li data-xp="50" tabindex="0" role="button"><div class="ck"></div><div><b>A Valentine's surprise, and the teddy you kept asking for</b><span>"I wanted a teddy bear" · 12 February 2026. Two days later: "Thank you for Valentine mukomana wangu" (my man)</span></div></li>
+      <li data-xp="50" tabindex="0" role="button"><div class="ck"></div><div><b>Shoes (UK 4)</b><span>"Thank you so much for the shoes. I really love them" · 2 August 2026</span></div></li>
+      <li data-xp="50" tabindex="0" role="button"><div class="ck"></div><div><b>A fluffy something</b><span>"I love fluffy things" · 19 May 2024</span></div></li>
+      <li data-xp="50" tabindex="0" role="button"><div class="ck"></div><div><b>A dream house</b><span>"I want a double storey with a tennis court and a pool area. And a backyard that's big" · 4 June 2026</span></div></li>
+    </ul>
+    <div class="reward">BADGE: WISH GRANTER (CLAIM ALL FIVE)</div>
+  </div>
+</section>
+
+<style>
+.quiz{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:24px}
+.quiz h3{font-family:var(--px);font-size:13px;line-height:1.7;margin-bottom:16px;color:var(--blush)}
+.opts{display:grid;gap:10px}
+.opt{background:var(--deep);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:13px 16px;text-align:left;font-size:17px}
+.opt:hover{border-color:var(--gold)}
+.opt.ok{background:#fff;color:#111;border-color:#fff}
+.opt.no{background:#333;border-color:#777;text-decoration:line-through}
+.fb{margin-top:14px;min-height:28px;color:var(--mint);font-weight:700}
+.qn{font-family:var(--px);font-size:10px;color:var(--gold);margin-bottom:12px}
+.nxt{margin-top:14px;font-family:var(--px);font-size:11px;color:var(--night);background:var(--gold);border:0;border-radius:8px;padding:12px 16px}
+.nxt[hidden]{display:none}
+</style>
+<section class="lvl" id="l7" data-xp="0">
+  <div class="wrap">
+    <span class="badge">LEVEL 7 · QUIZ</span>
+    <h2>How Well Do You Know Us?</h2>
+    <p class="intro">Five questions, all from our chat. A right answer is worth 50 XP. A wrong answer teaches you something and costs nothing.</p>
+    <div class="quiz" id="quiz">
+      <div class="qn" id="qn"></div>
+      <h3 id="qt"></h3>
+      <div class="opts" id="qo"></div>
+      <div class="fb" id="qf" aria-live="polite"></div>
+      <button class="nxt" id="qx" hidden>NEXT</button>
+    </div>
+    <div class="reward">BADGE: SOULMATE SCHOLAR (SCORE 5 OF 5)</div>
+  </div>
+</section>
+
+<style>
+.path{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 22px}
+.path div{padding:12px 16px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:700}
+.path i{color:var(--gold);font-style:normal;font-family:var(--px);font-size:12px}
+.note{color:var(--mute);max-width:620px}
+</style>
+<section class="lvl alt" id="l8" data-xp="100">
+  <div class="wrap">
+    <span class="badge">LEVEL 8 · NEXT WORLD</span>
+    <h2>The Map Ahead</h2>
+    <p class="intro">You sent me this roadmap on 2 July 2026, and I have not forgotten a line of it.</p>
+    <div class="path"><div>2028: graduation</div><i>▶</i><div>Engagement</div><i>▶</i><div>Marooro (roora)</div><i>▶</i><div>Bridal shower</div><i>▶</i><div>White wedding</div></div>
+    <p class="note">You have also told me you want a Ndebele themed roora, a big wedding with a lot of people, and "a straight pure blessed marriage". I am writing every word down. Player 2 is ready.</p>
+    <div class="reward">+100 XP · BADGE: MASTER PLANNER</div>
+  </div>
+</section>
+
+<style>
+.hunt{display:grid;gap:18px}
+.gift{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:22px}
+.gift.lock{opacity:.55}
+.gift.open{border-color:var(--gold)}
+.gh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.gh .no{font-family:var(--px);font-size:12px;color:var(--night);background:var(--gold);border-radius:8px;padding:8px 10px}
+.gh b{font-family:var(--px);font-weight:400;font-size:11px;line-height:1.6;color:var(--blush)}
+.clue{font-size:19px;line-height:1.5;margin-bottom:14px}
+.clue q{color:var(--gold);quotes:none}
+.clue q::before{content:'\201C'}.clue q::after{content:'\201D'}
+.gopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.gopts .opt{text-align:center}
+.reveal{display:none;margin-top:14px;background:#262626;border-radius:14px;padding:20px;border:2px solid var(--gold)}
+.reveal.on{display:block;animation:pop .5s}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.reveal .big{font-size:44px;line-height:1}
+.reveal h3{font-family:var(--px);font-size:15px;line-height:1.5;color:var(--gold);margin:10px 0 8px}
+.reveal p{font-size:18px}
+.reveal .cardline{margin-top:10px;font-family:var(--hand);font-size:28px;color:var(--blush)}
+.reveal .collect{margin-top:12px;font-family:var(--px);font-size:10px;line-height:1.8;color:var(--mint)}
+.gmsg{margin-top:10px;min-height:24px;font-weight:700;color:var(--blush)}
+.catch{position:relative;height:260px;background:var(--night);border:2px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0}
+.catch .hh{position:absolute;bottom:-40px;font-size:34px;border:0;background:none;padding:6px;animation:rise 3.4s linear forwards;line-height:1}
+@keyframes rise{to{transform:translateY(-330px)}}
+.cbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-family:var(--px);font-size:11px;color:var(--gold)}
+.sbtn{font-family:var(--px);font-size:11px;color:var(--night);background:var(--gold);border:0;border-radius:8px;padding:12px 16px}
+</style>
+<section class="lvl" id="l9g" data-xp="100">
+  <div class="wrap">
+    <span class="badge">LEVEL 9 · THE GIFT HUNT</span>
+    <h2>Four Gifts, Four Clues</h2>
+    <p class="intro">This is what everything has been building up to. Each gift hides behind a clue made from your own words in our chat. Guess right to open it. The gifts open in order, and the last one needs a little speed.</p>
+    <div class="hunt" id="hunt">
+
+      <div class="gift" id="g1">
+        <div class="gh"><span class="no">1</span><b>THE POLITE REQUEST</b></div>
+        <p class="clue">On 26 July you did light makeup like Mama's and then wrote: <q>may you kindly buy me one</q>. What did you ask for?</p>
+        <div class="gopts" data-g="1" data-ans="Makeup kit"><button class="opt">Ring light</button><button class="opt">Makeup kit</button><button class="opt">Wig</button><button class="opt">Camera</button></div>
+        <div class="gmsg"></div>
+        <div class="reveal"><div class="big">💄</div><h3>A MAKEUP KIT</h3><p>"So I need a makeup kit manje. May you kindly buy me one." · 26 July 2026</p><div class="cardline">You asked so kindly.</div><div class="collect">SHOW THIS SCREEN TO RYAN TO COLLECT</div></div>
+      </div>
+
+      <div class="gift lock" id="g2">
+        <div class="gh"><span class="no">2</span><b>THE CHARGER HUNT</b></div>
+        <p class="clue">On 2 August you apologised for late replies because <q>ndachitsvaga charger</q> (I was looking for a charger). In December 2024 you wrote <q>Dai matotenga ____</q>. What was missing?</p>
+        <div class="gopts" data-g="2" data-ans="Power bank"><button class="opt">Phone case</button><button class="opt">Power bank</button><button class="opt">Earphones</button><button class="opt">Speaker</button></div>
+        <div class="gmsg"></div>
+        <div class="reveal"><div class="big">🔋</div><h3>A POWER BANK</h3><p>"Dai matotenga power bank" (if only we had bought a power bank) · 6 December 2024</p><div class="cardline">So you never have to hunt for a charger again.</div><div class="collect">SHOW THIS SCREEN TO RYAN TO COLLECT</div></div>
+      </div>
+
+      <div class="gift lock" id="g3">
+        <div class="gh"><span class="no">3</span><b>THE LONG WAIT</b></div>
+        <p class="clue">On 1 April 2025 you wrote <q>I really want a ____ cup. Saturday remember.</q> The next day you added it to a list with a watch. Which cup?</p>
+        <div class="gopts" data-g="3" data-ans="Stanley"><button class="opt">Yeti</button><button class="opt">Hydro Flask</button><button class="opt">Stanley</button><button class="opt">Thermos</button></div>
+        <div class="gmsg"></div>
+        <div class="reveal"><div class="big">🥤</div><h3>A STANLEY CUP</h3><p>"I really want a Stanley cup." · 1 April 2025<br>"Nditengero Stanley cup" (buy me a Stanley cup) · 2 April 2025</p><div class="cardline">It took a while. Here it is.</div><div class="collect">SHOW THIS SCREEN TO RYAN TO COLLECT</div></div>
+      </div>
+
+      <div class="gift lock" id="g4">
+        <div class="gh"><span class="no">4</span><b>THE GRAND PRIZE</b></div>
+        <p class="clue" id="g4pre">The last gift is locked. Catch 10 hearts in 15 seconds to open the vault. Tap or click a heart to catch it.</p>
+        <div id="g4game">
+          <div class="cbar"><span>HEARTS: <span id="hc">0</span>/10</span><span>TIME: <span id="ht">15</span></span><button class="sbtn" id="hs">START</button></div>
+          <div class="catch" id="catch" aria-label="Heart catching game area"></div>
+          <div class="gmsg" id="hmsg"></div>
+        </div>
+        <div id="g4q" style="display:none">
+          <p class="clue">Vault open! Last clue. On 2 August I said <q>up next</q>. In April 2025 you said <q>all in grey or blue</q>. What is it?</p>
+          <div class="gopts" data-g="4" data-ans="Smart watch"><button class="opt">iPad</button><button class="opt">Stanley cup</button><button class="opt">Smart watch</button><button class="opt">Camera</button></div>
+          <div class="gmsg"></div>
+        </div>
+        <div class="reveal"><div class="big">⌚</div><h3>A REAL SMART WATCH</h3><p>"Iwatch nechii? Andichaziva all in grey or blue." · Mutsa, 3 April 2025<br>"Smart watch up next." · Ryan, 2 August 2026</p><div class="cardline">You said it, and I was listening.</div><div class="collect">SHOW THIS SCREEN TO RYAN TO COLLECT</div></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+.ach{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.a{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.a .ic{font-size:34px}
+.a b{display:block;margin-top:8px;font-family:var(--px);font-weight:400;font-size:10px;line-height:1.6;color:var(--gold)}
+.a span{display:block;margin-top:6px;color:var(--mute);font-size:14px}
+</style>
+<section class="lvl alt" id="l9" data-xp="100">
+  <div class="wrap">
+    <span class="badge">LEVEL 10 · TROPHY ROOM</span>
+    <h2>Your Achievements</h2>
+    <p class="intro">Unlocked by being you. All of these are true, and all come from the chat.</p>
+    <div class="ach">
+      <div class="a"><div class="ic">🎨</div><b>POSTER MASTER</b><span>Asked for "as many as I can get"</span></div>
+      <div class="a"><div class="ic">💬</div><b>CHATTERBOX CHAMPION</b><span>154,060 messages sent</span></div>
+      <div class="a"><div class="ic">🌙</div><b>GOODNIGHT GUARDIAN</b><span>825 goodnights</span></div>
+      <div class="a"><div class="ic">🍫</div><b>CHOCOLATE CRITIC</b><span>Fruit and nut, Lunch Bar, Jungle bars</span></div>
+      <div class="a"><div class="ic">🧸</div><b>FLUFFY THINGS FAN</b><span>"I love fluffy things"</span></div>
+      <div class="a"><div class="ic">🏠</div><b>DREAM HOUSE ARCHITECT</b><span>Tennis court, pool, big backyard</span></div>
+      <div class="a"><div class="ic">📋</div><b>MASTER PLANNER</b><span>Graduation, roora, white wedding</span></div>
+      <div class="a"><div class="ic">❤️</div><b>HEART OF GOLD</b><span>"You are my favourite person"</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.finale{background:var(--deep)}
+.claim{font-family:var(--px);font-size:14px;color:var(--night);background:var(--blush);border:0;border-radius:12px;padding:18px 24px;border:2px solid var(--ink);margin-bottom:28px}
+.claim:active{transform:translateY(2px)}
+.letter{background:#f2f2f2;color:#111;border-radius:22px;padding:34px clamp(22px,5vw,46px);font-family:var(--hand);font-size:clamp(24px,3.6vw,30px);line-height:1.45;}
+.letter p+p{margin-top:14px}
+.sign{margin-top:20px;font-size:34px;color:#111}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:30}
+.unlocked{display:none;font-family:var(--px);font-size:14px;line-height:1.8;color:var(--gold);margin-bottom:24px}
+.unlocked.on{display:block}
+</style>
+<section class="lvl finale" id="l10">
+  <div class="wrap">
+    <span class="badge">FINAL LEVEL · BIRTHDAY REWARD</span>
+    <h2>Level 24 Unlocked</h2>
+    <p class="intro">Open all four gifts in the hunt and this button unlocks. Then press it for your reward.</p>
+    <button class="claim" id="claim" disabled style="opacity:.5">OPEN 4 GIFTS TO UNLOCK</button>
+    <div class="unlocked" id="unl">LEVEL 24 UNLOCKED<br>+1000 XP · HAPPY BIRTHDAY, MUTSA</div>
+    <div class="reveal" id="bonus"><div class="big">🦐</div><h3>BONUS GIFT: A SEAFOOD DATE</h3><p>"wozonditengerawo sea food boil kana uchida" (then you can buy me a seafood boil too, if you want) · 12 March 2026<br>Prawns in April, calamari in July. You kept dropping hints.</p><div class="cardline">Dinner for two, on me.</div><div class="collect">RYAN IS TAKING YOU OUT FOR SEAFOOD</div></div>
+    <div class="letter">
+      <p>Mutsa,</p>
+      <p>Happy birthday, baby. I read through 288,500 messages to make this, and this time I was reading for you. I found the girl who asked for as many posters as she could get and goes after what she wants.</p>
+      <p>I found the girl who loves fluffy things and chocolate bouquets, who reads Habakkuk and prays, who dreams of a house with a pool and a tennis court, and who planned a whole future in one message.</p>
+      <p>I found someone who tells me she notices how hard I try. You make everything feel softer and safer. You are not the most romantic person, and you are more than enough, always.</p>
+      <p>Thank you for being you. Through dark and light, through thick and thin, i promise to always do this life thing newe. Ndokuda.</p>
+      <div class="sign">Ryan ❤️</div>
+    </div>
+  </div>
+</section>
+<canvas id="conf"></canvas>
+
+<script>
+(function(){
+  var xp=0, seen={}, cap=1000;
+  var xpEl=document.getElementById('xp'), bar=document.getElementById('xpbar');
+  function add(n,key){ if(key){if(seen[key])return;seen[key]=1;} xp=Math.min(cap,xp+n); xpEl.textContent=xp; bar.style.width=(xp/cap*100)+'%'; }
+  /* chapters award XP when scrolled into view */
+  var secs=[].slice.call(document.querySelectorAll('.lvl[data-xp]'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var n=+e.target.getAttribute('data-xp');if(n)add(n,e.target.id);}});},{threshold:.35});
+    secs.forEach(function(s){io.observe(s);});
+  }
+  /* wish list */
+  var wl=[].slice.call(document.querySelectorAll('#wishes li'));
+  function claimWish(li){ if(li.classList.contains('done'))return; li.classList.add('done'); li.querySelector('.ck').textContent='✓'; add(+li.getAttribute('data-xp')); if(wl.every(function(x){return x.classList.contains('done');})) add(0); }
+  wl.forEach(function(li){li.addEventListener('click',function(){claimWish(li);});li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();claimWish(li);}});});
+
+  /* gift hunt */
+  var opened=0,gcEl=document.getElementById('gc');
+  function openGift(n){
+    var g=document.getElementById('g'+n); g.classList.add('open'); g.querySelector('.reveal').classList.add('on');
+    opened++; gcEl.textContent=opened; add(100);
+    var nx=document.getElementById('g'+(n+1)); if(nx)nx.classList.remove('lock');
+    if(opened===4){var cb=document.getElementById('claim');cb.disabled=false;cb.style.opacity='1';cb.textContent='CLAIM BIRTHDAY REWARD';}
+  }
+  [].slice.call(document.querySelectorAll('.gopts')).forEach(function(box){
+    var n=+box.getAttribute('data-g'),ans=box.getAttribute('data-ans'),msg=box.parentNode.querySelector('.gmsg'),done=false;
+    [].slice.call(box.children).forEach(function(b){b.addEventListener('click',function(){
+      if(done)return;
+      var g=document.getElementById('g'+n); if(g.classList.contains('lock')){msg.textContent='Open the gift before this one first.';return;}
+      if(b.textContent===ans){done=true;b.classList.add('ok');msg.textContent='Yes! Opening your gift...';openGift(n);}
+      else{b.classList.add('no');msg.textContent='Close. Try another one.';}
+    });});
+  });
+  /* heart catch */
+  var hc=0,ht=15,timer=null,spawner=null,playing=false,won=false;
+  var catchEl=document.getElementById('catch'),hcEl=document.getElementById('hc'),htEl=document.getElementById('ht'),hmsg=document.getElementById('hmsg'),hs=document.getElementById('hs');
+  function endGame(){
+    playing=false;clearInterval(timer);clearInterval(spawner);catchEl.innerHTML='';hs.disabled=false;
+    if(hc>=10){won=true;hmsg.textContent='Vault unlocked!';document.getElementById('g4game').style.display='none';document.getElementById('g4pre').textContent='';document.getElementById('g4q').style.display='block';}
+    else{hmsg.textContent='Time is up with '+hc+' hearts. Press start to try again.';hs.textContent='TRY AGAIN';}
+  }
+  function spawn(){
+    var h=document.createElement('button');h.className='hh';h.textContent='💖';h.setAttribute('aria-label','Heart');
+    h.style.left=Math.random()*88+'%';h.style.animationDuration=(2.6+Math.random()*1.4)+'s';
+    var take=function(e){e.preventDefault();if(!playing||h.dataset.t)return;h.dataset.t=1;hc++;hcEl.textContent=hc;h.remove();if(hc>=10)endGame();};
+    h.addEventListener('pointerdown',take);h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')take(e);});
+    h.addEventListener('animationend',function(){h.remove();});
+    catchEl.appendChild(h);
+  }
+  hs.addEventListener('click',function(){
+    if(playing||won)return;
+    var gg=document.getElementById('g4'); if(gg.classList.contains('lock')){hmsg.textContent='Open gift 3 first.';return;}
+    hc=0;ht=15;hcEl.textContent=0;htEl.textContent=15;hmsg.textContent='';playing=true;hs.disabled=true;
+    spawner=setInterval(spawn,420);spawn();
+    timer=setInterval(function(){ht--;htEl.textContent=ht;if(ht<=0)endGame();},1000);
+  });
+  /* quiz */
+  var Q=[
+    {q:'What did Mutsa ask Ryan for in the very first message of the chat?',o:['A ride to town','Posters for her TikTok bio','A song recommendation','Help with a CV'],a:1,f:'Posters. "As many as I can get."'},
+    {q:'Which does Mutsa say she wants instead of a flower bouquet?',o:['A fruit basket','A card','A chocolate bouquet','A teddy bear'],a:2,f:'"Instead of a flower bouquet ndoda hangu chocolate bouquet."'},
+    {q:'What is Mutsa\'s shoe size?',o:['UK 3','UK 4','UK 5','UK 6'],a:1,f:'"Am a size 4. Not 3. Not 5. 4."'},
+    {q:'What kind of roora does Mutsa say she wants?',o:['A beach roora','A Ndebele themed roora','A small quiet roora','A roora in South Africa'],a:1,f:'"I want a Ndebele themed roora." · 10 August 2026'},
+    {q:'What does Mutsa say she loves, in her own words?',o:['Spicy food','Early mornings','Fluffy things','Cold water'],a:2,f:'"I love fluffy things." Remember that for gifts.'}
+  ];
+  var qi=0,score=0,locked=false;
+  var qn=document.getElementById('qn'),qt=document.getElementById('qt'),qo=document.getElementById('qo'),qf=document.getElementById('qf'),qx=document.getElementById('qx');
+  function show(){
+    locked=false; qx.hidden=true; qf.textContent='';
+    if(qi>=Q.length){ qn.textContent='QUIZ COMPLETE'; qt.textContent='You scored '+score+' out of '+Q.length+(score===Q.length?'. Perfect. Badge unlocked: Soulmate Scholar.':'. '+(score>=3?'Not bad at all.':'We will practise.')); qo.innerHTML=''; return; }
+    var c=Q[qi]; qn.textContent='QUESTION '+(qi+1)+' OF '+Q.length; qt.textContent=c.q; qo.innerHTML='';
+    c.o.forEach(function(t,i){var b=document.createElement('button');b.className='opt';b.textContent=t;b.addEventListener('click',function(){
+      if(locked)return; locked=true;
+      var kids=qo.children; kids[c.a].classList.add('ok');
+      if(i===c.a){score++;add(50);qf.textContent='Correct! '+c.f;} else {b.classList.add('no');qf.style.color='#a8a8a8';qf.textContent='Not this time. '+c.f;}
+      if(i===c.a)qf.style.color='#ffffff';
+      qx.hidden=false; qx.textContent=qi===Q.length-1?'SEE SCORE':'NEXT';
+    });qo.appendChild(b);});
+  }
+  qx.addEventListener('click',function(){qi++;show();});
+  show();
+  /* scoreboard game */
+  var SB=[
+    {q:'How many messages has Mutsa sent in the whole chat?',o:['About 54,000','About 104,000','About 154,000','About 254,000'],a:2,f:'154,060 messages from you.'},
+    {q:'How many of her messages have a 😂 in them?',o:['About 9,000','About 29,000','About 59,000','About 99,000'],a:1,f:'29,152 messages from you with a 😂.'},
+    {q:'How many goodnights has Mutsa sent?',o:['About 85','About 400','About 825','About 2,000'],a:2,f:'825 goodnights from you.'},
+    {q:'How many times has Mutsa said "murungu"?',o:['About 40','About 200','About 403','About 1,500'],a:2,f:'403 messages from you with "murungu".'},
+    {q:'How many times has Mutsa said "babe" or "baby"?',o:['About 88','About 882','About 3,500','About 8,000'],a:1,f:'882 messages from you with "babe" or "baby".'}
+  ];
+  var si=0,ss=0,sl=false;
+  var sbn=document.getElementById('sbn'),sbq=document.getElementById('sbq'),sbo=document.getElementById('sbo'),sbf=document.getElementById('sbf'),sbx=document.getElementById('sbx');
+  function sbShow(){
+    sl=false;sbx.hidden=true;sbf.textContent='';
+    if(si>=SB.length){sbn.textContent='ROUND OVER';sbq.textContent='You got '+ss+' out of '+SB.length+(ss>=4?'. Badge unlocked: Goodnight Guardian.':'. We will play again at dinner.');sbo.innerHTML='';return;}
+    var c=SB[si];sbn.textContent='ROUND '+(si+1)+' OF '+SB.length;sbq.textContent=c.q;sbo.innerHTML='';
+    c.o.forEach(function(nm,i){var b=document.createElement('button');b.className='opt';b.textContent=nm;b.addEventListener('click',function(){
+      if(sl)return;sl=true;sbo.children[c.a].classList.add('ok');
+      if(i===c.a){ss++;add(20);sbf.textContent='Correct! '+c.f;}else{b.classList.add('no');sbf.textContent='Not this time. '+c.f;}
+      sbx.hidden=false;sbx.textContent=si===SB.length-1?'SEE SCORE':'NEXT';});sbo.appendChild(b);});
+  }
+  sbx.addEventListener('click',function(){si++;sbShow();});
+  sbShow();
+  /* chart */
+  var d=[["May 23",5],["Jun",0],["Jul",4],["Aug",1],["Sep",40],["Oct",452],["Nov",1474],["Dec",1610],["Jan 24",3037],["Feb",3313],["Mar",2058],["Apr",3059],["May",4651],["Jun",4332],["Jul",4558],["Aug",4835],["Sep",3578],["Oct",4783],["Nov",5819],["Dec",5093],["Jan 25",4032],["Feb",3373],["Mar",3091],["Apr",4031],["May",4481],["Jun",4427],["Jul",4308],["Aug",6233],["Sep",4394],["Oct",6040],["Nov",4050],["Dec",5940],["Jan 26",7501],["Feb",7982],["Mar",4402],["Apr",3672],["May",3895],["Jun",3317],["Jul",3896],["Aug",4804],["Sep",3003],["Oct",2019],["Nov",2097],["Dec",370]];
+  var W=800,H=300,L=44,R=10,T=26,B=40,max=9000,n=d.length,bw=(W-L-R)/n,s='';
+  var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function mname(i){var k=4+i;return MN[k%12]+' '+(2023+Math.floor(k/12));}
+  [0,3000,6000,9000].forEach(function(v){var y=T+(H-T-B)*(1-v/max);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#3a3a3a" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+(v/1000)+'k</text>';});
+  d.forEach(function(p,i){var h=(H-T-B)*p[1]/max,x=L+i*bw+1.5,y=H-B-h;
+    s+='<rect class="bar" id="bar'+i+'" x="'+x+'" y="'+y+'" width="'+(bw-3)+'" height="'+h+'" rx="2" fill="#7a7a7a"/>';
+    if(p[0].indexOf(' ')>0||i%6===0)s+='<text x="'+(x+bw/2)+'" y="'+(H-B+16)+'" text-anchor="middle">'+p[0]+'</text>';});
+  d.forEach(function(p,i){s+='<rect class="hit" data-i="'+i+'" x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+(H-T-B)+'"><title>'+mname(i)+'</title></rect>';});
+  var chartEl=document.getElementById('chart');chartEl.innerHTML=s;
+  var cmsg=document.getElementById('cmsg'),cwon=false,csel=null;
+  chartEl.addEventListener('click',function(e){
+    var t=e.target;if(!t.getAttribute||t.getAttribute('data-i')===null)return;
+    var i=+t.getAttribute('data-i'),c=d[i][1];
+    if(csel!==null)document.getElementById('bar'+csel).setAttribute('fill',cwon&&csel===33?'#ffffff':'#7a7a7a');
+    csel=i;document.getElementById('bar'+i).setAttribute('fill','#d4d4d4');
+    if(i===33){document.getElementById('bar33').setAttribute('fill','#ffffff');
+      if(!cwon){cwon=true;add(50);}
+      cmsg.textContent='Yes! February 2026, with 7,982 messages from you. January 2026 was a close second at 7,501.';}
+    else if(i===32){cmsg.textContent='So close! January 2026 had 7,501 messages from you. One month had even more.';}
+    else{cmsg.textContent=mname(i)+': '+c.toLocaleString('en-US')+' messages from you. '+(c<6000?'Go taller.':'Close, but not the tallest.');}
+  });
+  /* love hour game */
+  var LH=[32,10,2,1,0,2,2,4,13,8,10,12,8,5,6,8,4,5,6,6,27,56,73,69];
+  var hopts=[['9 AM',0],['1 PM',0],['10 PM',1],['3 AM',0]],hdone=false,hout=document.getElementById('ho'),hf=document.getElementById('hf');
+  hopts.forEach(function(o){var b=document.createElement('button');b.className='opt';b.textContent=o[0];b.addEventListener('click',function(){
+    if(hdone)return;
+    if(o[1]){hdone=true;b.classList.add('ok');hf.style.color='#ffffff';hf.textContent='Yes! 10 PM, with 73 messages from you. 11 PM is next with 69, then 9 PM with 56.';add(50);drawHours();}
+    else{b.classList.add('no');hf.style.color='#a8a8a8';hf.textContent='Not that one. It is a time when we are both winding down.';}
+  });hout.appendChild(b);});
+  function drawHours(){
+    var hs='',HW=800,HH=220,hl=36,hb=30,ht=16,mx=80,bw2=(HW-hl-10)/24;
+    LH.forEach(function(v,i){var h=(HH-ht-hb)*v/mx,x=hl+i*bw2+2,y=HH-hb-h;
+      hs+='<rect x="'+x+'" y="'+y+'" width="'+(bw2-4)+'" height="'+h+'" rx="2" fill="'+(i===22?'#ffffff':'#7a7a7a')+'"/>';
+      if(i%3===0)hs+='<text x="'+(x+bw2/2-2)+'" y="'+(HH-10)+'" text-anchor="middle">'+(i===0?'12a':i<12?i+'a':i===12?'12p':(i-12)+'p')+'</text>';});
+    hs+='<text x="'+(hl+22*bw2)+'" y="'+(ht-4)+'" text-anchor="middle" fill="#fff" style="fill:#fff;font-weight:700">10 PM: 73</text>';
+    document.getElementById('hchart').innerHTML=hs;document.getElementById('hbar').classList.add('on');
+  }
+  /* reward + confetti */
+  var cv=document.getElementById('conf'),cx=cv.getContext('2d'),parts=[],run=false;
+  function fit(){cv.width=innerWidth;cv.height=innerHeight;} fit(); addEventListener('resize',fit);
+  function loop(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(function(p){p.y+=p.vy;p.x+=p.vx;p.vy+=.05;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-4,-2,8,4);cx.restore();});parts=parts.filter(function(p){return p.y<cv.height+20;});if(parts.length)requestAnimationFrame(loop);else run=false;}
+  document.getElementById('claim').addEventListener('click',function(){
+    add(cap); document.getElementById('unl').classList.add('on');document.getElementById('bonus').classList.add('on');
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    var cols=['#ffffff','#d4d4d4','#a8a8a8','#7a7a7a','#ffffff'];
+    for(var i=0;i<220;i++)parts.push({x:Math.random()*cv.width,y:-10-Math.random()*200,vx:(Math.random()-.5)*3,vy:Math.random()*3+1,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%5]});
+    if(!run){run=true;loop();}
+  });
+})();
+</script>
+</body>
+</html>
