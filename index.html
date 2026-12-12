@@ -38,7 +38,7 @@ button{font:inherit;cursor:pointer}
     <div class="who">P1 MUTSA</div>
     <div class="bar" aria-hidden="true"><i id="xpbar"></i></div>
     <div class="xp"><span id="xp">0</span>/1000 XP</div>
-    <div class="xp">🎁 <span id="gc">0</span>/4 BOXES</div>
+    <div class="xp">🎁 <span id="gc">0</span>/5 BOXES</div>
   </div>
 </div>
 
@@ -317,8 +317,8 @@ button{font:inherit;cursor:pointer}
 <section class="lvl" id="l9g" data-xp="100">
   <div class="wrap">
     <span class="badge">LEVEL 9 · MYSTERY BOXES</span>
-    <h2>Four Boxes, Zero Spoilers</h2>
-    <p class="intro">Ryan has four boxes waiting for you. Nobody is telling you what is inside. Solve each clue, which is a line from your own messages, to unlock a box. The boxes open in order, and the last one needs quick fingers.</p>
+    <h2>Five Boxes, Zero Spoilers</h2>
+    <p class="intro">Ryan has five boxes waiting for you. Nobody is telling you what is inside. Solve each clue, which is a line from your own messages, to unlock a box. The boxes open in order, and the last one needs quick fingers.</p>
     <div class="hunt" id="hunt">
       <div class="gift" id="g1">
         <div class="gh"><span class="no">1</span><b>FINISH THE LINE</b></div>
@@ -343,14 +343,22 @@ button{font:inherit;cursor:pointer}
       </div>
 
       <div class="gift lock" id="g4">
-        <div class="gh"><span class="no">4</span><b>THE LAST BOX</b></div>
+        <div class="gh"><span class="no">4</span><b>YOUR OWN PLAN</b></div>
+        <p class="clue">On 2 July you sent Ryan your roadmap: <q>So 2028 pachaitwa ____.</q> What happens in 2028?</p>
+        <div class="gopts" data-g="4" data-ans="Grad"><button class="opt">Roora</button><button class="opt">Grad</button><button class="opt">Wedding</button><button class="opt">Bridal shower</button></div>
+        <div class="gmsg"></div>
+        <div class="reveal"><div class="big">🎁</div><h3>BOX 4 UNLOCKED</h3><p>"So 2028 pachaitwa grad. After grad. Engagement. Then marooro." · 2 July 2026</p><div class="cardline">One more to go.</div><div class="collect">ASK RYAN FOR BOX 4. NO PEEKING!</div></div>
+      </div>
+
+      <div class="gift lock" id="g5">
+        <div class="gh"><span class="no">5</span><b>THE LAST BOX</b></div>
         <p class="clue" id="g4pre">The last box is locked. Catch 10 hearts in 15 seconds to open it. Tap or click a heart to catch it.</p>
         <div id="g4game">
           <div class="cbar"><span>HEARTS: <span id="hc">0</span>/10</span><span>TIME: <span id="ht">15</span></span><button class="sbtn" id="hs">START</button></div>
           <div class="catch" id="catch" aria-label="Heart catching game area"></div>
           <div class="gmsg" id="hmsg"></div>
         </div>
-        <div class="reveal"><div class="big">🎁</div><h3>BOX 4 UNLOCKED</h3><p>You caught every heart.</p><div class="cardline">Ryan saved this one for last.</div><div class="collect">ASK RYAN FOR BOX 4. NO PEEKING!</div></div>
+        <div class="reveal"><div class="big">🎁</div><h3>BOX 5 UNLOCKED</h3><p>You caught every heart.</p><div class="cardline">Ryan saved this one for last.</div><div class="collect">ASK RYAN FOR BOX 5. NO PEEKING!</div></div>
       </div>
 
     </div>
@@ -397,8 +405,8 @@ button{font:inherit;cursor:pointer}
   <div class="wrap">
     <span class="badge">FINAL LEVEL · BIRTHDAY REWARD</span>
     <h2>Level 24 Unlocked</h2>
-    <p class="intro">Open all four boxes and this button unlocks. Then press it for your reward.</p>
-    <button class="claim" id="claim" disabled style="opacity:.5">OPEN 4 BOXES TO UNLOCK</button>
+    <p class="intro">Open all five boxes and this button unlocks. Then press it for your reward.</p>
+    <button class="claim" id="claim" disabled style="opacity:.5">OPEN 5 BOXES TO UNLOCK</button>
     <div class="unlocked" id="unl">LEVEL 24 UNLOCKED<br>+1000 XP · HAPPY BIRTHDAY, MUTSA</div>
     <div class="reveal" id="bonus"><div class="big">✨</div><h3>BONUS: ONE MORE SURPRISE</h3><p>There is one more thing planned for you. Ryan is not saying what.</p><div class="cardline">Keep wondering.</div><div class="collect">ASK RYAN WHAT HAPPENS NEXT</div></div>
     <div class="letter">
@@ -435,7 +443,7 @@ button{font:inherit;cursor:pointer}
     var g=document.getElementById('g'+n); g.classList.add('open'); g.querySelector('.reveal').classList.add('on');
     opened++; gcEl.textContent=opened; add(100);
     var nx=document.getElementById('g'+(n+1)); if(nx)nx.classList.remove('lock');
-    if(opened===4){var cb=document.getElementById('claim');cb.disabled=false;cb.style.opacity='1';cb.textContent='CLAIM BIRTHDAY REWARD';}
+    if(opened===5){var cb=document.getElementById('claim');cb.disabled=false;cb.style.opacity='1';cb.textContent='CLAIM BIRTHDAY REWARD';}
   }
   [].slice.call(document.querySelectorAll('.gopts')).forEach(function(box){
     var n=+box.getAttribute('data-g'),ans=box.getAttribute('data-ans'),msg=box.parentNode.querySelector('.gmsg'),done=false;
@@ -451,7 +459,7 @@ button{font:inherit;cursor:pointer}
   var catchEl=document.getElementById('catch'),hcEl=document.getElementById('hc'),htEl=document.getElementById('ht'),hmsg=document.getElementById('hmsg'),hs=document.getElementById('hs');
   function endGame(){
     playing=false;clearInterval(timer);clearInterval(spawner);catchEl.innerHTML='';hs.disabled=false;
-    if(hc>=10){won=true;hmsg.textContent='Box unlocked!';document.getElementById('g4game').style.display='none';document.getElementById('g4pre').textContent='';openGift(4);}
+    if(hc>=10){won=true;hmsg.textContent='Box unlocked!';document.getElementById('g4game').style.display='none';document.getElementById('g4pre').textContent='';openGift(5);}
     else{hmsg.textContent='Time is up with '+hc+' hearts. Press start to try again.';hs.textContent='TRY AGAIN';}
   }
   function spawn(){
@@ -464,7 +472,7 @@ button{font:inherit;cursor:pointer}
   }
   hs.addEventListener('click',function(){
     if(playing||won)return;
-    var gg=document.getElementById('g4'); if(gg.classList.contains('lock')){hmsg.textContent='Open gift 3 first.';return;}
+    var gg=document.getElementById('g5'); if(gg.classList.contains('lock')){hmsg.textContent='Open box 4 first.';return;}
     hc=0;ht=15;hcEl.textContent=0;htEl.textContent=15;hmsg.textContent='';playing=true;hs.disabled=true;
     spawner=setInterval(spawn,420);spawn();
     timer=setInterval(function(){ht--;htEl.textContent=ht;if(ht<=0)endGame();},1000);
